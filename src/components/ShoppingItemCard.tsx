@@ -4,9 +4,10 @@ interface ShoppingItemCardProps {
     item: ShoppingItem;
     role: UserRole;
     onDelete: (id: number) => void;
+    onEdit : (item: ShoppingItem) => void;
 
 }
-export function ShoppingItemCard({ item, role, onDelete}:ShoppingItemCardProps){
+export function ShoppingItemCard({ item, role, onDelete, onEdit }:ShoppingItemCardProps){
     return(
         <div className="flex items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-slate-200">
       <div>
@@ -21,12 +22,19 @@ export function ShoppingItemCard({ item, role, onDelete}:ShoppingItemCardProps){
         </p>
       </div>
 
-      {role === 'PADRE' && (
+      {role === 'PADRE' ? (
         <button
           onClick={() => onDelete(item.id)}
           className="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-3 py-2 rounded-lg transition cursor-pointer"
         >
-          Comprado
+          Comprado 
+        </button>
+      ) : (
+        <button
+          onClick={() => onEdit(item)}
+          className="bg-amber-100 hover:bg-amber-200 text-amber-800 text-sm font-medium px-3 py-2 rounded-lg transition cursor-pointer"
+        >
+          Editar
         </button>
       )}
     </div>

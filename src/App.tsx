@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ShoppingItem, UserRole } from './types/shopping';
 import { ShoppingItemCard } from './components/ShoppingItemCard';
+import { ShoppingItemForm, type ShoppingItemInput } from './components/ShoppingItemForm';
 
 const INITIAL_ITEMS: ShoppingItem[] = [
   { id: 1, name: 'Leche entera', quantity: '2 litros', category: 'Lácteos', addedBy: 'Yo', purchased: false },
@@ -11,9 +12,33 @@ const INITIAL_ITEMS: ShoppingItem[] = [
 export function App() {
   const [items, setItems] = useState<ShoppingItem[]>(INITIAL_ITEMS);
   const [role, setRole] = useState<UserRole>('HIJO');
+  const [editingItem, setEditingItem] = useState<ShoppingItem | null>(null);
 
   const handleDelete = (id: number) => {
     setItems((prevItems) => prevItems.filter((item) => item.id !== id));
+  };
+
+  const handleSaveItem = (data: ShoppingItemInput) => {
+    if (editingItem) {
+      setItems((prevItems) =>
+        prevItems.map((item) =>
+          item.id === editingItem.id ? { ...item, ...data } : item
+        )
+      );
+      setEditingItem(null);
+    } else {
+      const newItem: ShoppingItem = {
+        id: Date.now(),
+        ...data,
+        purchased: false,
+      };
+      setItems((prevItems) => [newItem, ...prevItems]);
+    }
+  };
+
+  const handleRoleChange = (newRole: UserRole) => {
+    setRole(newRole);
+    setEditingItem(null);
   };
 
   return (
@@ -29,7 +54,7 @@ export function App() {
 
           <div className="flex bg-slate-200 p-1 rounded-lg self-start">
             <button
-              onClick={() => setRole('HIJO')}
+              onClick={() => handleRoleChange('HIJO')}
               className={`px-3 py-1.5 text-sm font-medium rounded-md transition cursor-pointer ${
                 role === 'HIJO' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
               }`}
@@ -37,7 +62,7 @@ export function App() {
               Modo Hijo
             </button>
             <button
-              onClick={() => setRole('PADRE')}
+              onClick={() => handleRoleChange('PADRE')}
               className={`px-3 py-1.5 text-sm font-medium rounded-md transition cursor-pointer ${
                 role === 'PADRE' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
               }`}
@@ -46,6 +71,14 @@ export function App() {
             </button>
           </div>
         </header>
+
+        {role === 'HIJO' && (
+          <ShoppingItemForm
+            editingItem={editingItem}
+            onSave={handleSaveItem}
+            onCancelEdit={() => setEditingItem(null)}
+          />
+        )}
 
         <main className="space-y-3">
           {items.length === 0 ? (
@@ -59,6 +92,7 @@ export function App() {
                 item={item}
                 role={role}
                 onDelete={handleDelete}
+                onEdit={setEditingItem}
               />
             ))
           )}
